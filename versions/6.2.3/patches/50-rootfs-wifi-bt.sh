@@ -16,10 +16,10 @@ _rfs="$LFT/rootfs"
 if [ -n "$(find "$VDIR/modules" -name '*.ko' 2>/dev/null | head -1)" ]; then
     log "installing RTL8852BU WiFi/BT (modules + firmware + overlay)"
     $SUDO mkdir -p "$_rfs/lib/modules/$KVER/updates"
-    $SUDO cp -a "$VDIR/modules/." "$_rfs/lib/modules/$KVER/updates/"
+    $SUDO cp -r --no-preserve=all "$VDIR/modules/." "$_rfs/lib/modules/$KVER/updates/"
     $SUDO mkdir -p "$_rfs/lib/firmware"
     $SUDO cp -f "$VDIR"/firmware/* "$_rfs/lib/firmware/"
-    $SUDO cp -a "$VDIR/overlay/." "$_rfs/"
+    $SUDO cp -r --no-preserve=all "$VDIR/overlay/." "$_rfs/"
     if find "$VDIR/modules" -name 'rtk_btusb.ko' 2>/dev/null | grep -q .; then
         _btko="$_rfs/lib/modules/$KVER/kernel/drivers/bluetooth/btusb.ko"
         if [ -f "$_btko" ]; then
