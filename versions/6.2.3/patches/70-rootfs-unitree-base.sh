@@ -38,7 +38,7 @@ else
     $SUDO install -m0755 -o root -g root "$_src"/etc/init.d/* "$_rfs/etc/init.d/"
     $SUDO chown -R root:root "$_rfs/unitree" "$_rfs/etc/init.d/master_service" "$_rfs/etc/init.d/ota_pipe"
 
-    # executables the vendor install relies on (cp -a preserves modes, but be explicit)
+    # executables the vendor install relies on (the zip is FAT-made: unzip sets no exec bits)
     $SUDO chmod 0755 "$_rfs/etc/init.d/master_service" "$_rfs/etc/init.d/ota_pipe" \
                      "$_rfs/unitree/module/master_service/master_service" \
                      "$_rfs/unitree/sbin/mscli" "$_rfs/unitree/sbin/ota_pipe_cli" \

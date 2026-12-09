@@ -5,7 +5,7 @@
   <br><sub>JetPack 7.2.2 (Ubuntu 24.04) on the G1 — WiFi · BT · 40 W MAXN_SUPER all live</sub>
 </p>
 
-[![version](https://img.shields.io/badge/version-2.1.0-blue?style=flat)](VERSION)
+[![version](https://img.shields.io/badge/version-2.1.1-blue?style=flat)](VERSION)
 [![platform](https://img.shields.io/badge/platform-Jetson%20Orin%20NX-76b900?style=flat)](#supported-jetpacks)
 [![JetPack 5.1.8](https://img.shields.io/badge/JetPack-5.1.8-2ea44f?style=flat)](versions/5.1.8/)
 [![JetPack 6.2.3](https://img.shields.io/badge/JetPack-6.2.3-2ea44f?style=flat)](versions/6.2.3/)
@@ -28,6 +28,20 @@ the **Unitree G1 custom carrier** (Jetson Orin NX).
 | [7.2.2](versions/7.2.2/) | 39.2.2 | 6.8.12-tegra   | 24.04 | ✅ | ✅ | `--super` → **157 TOPS** |
 
 All tested on hardware. Pick one with `-j <ver>`.
+
+## What's new in 2.1.1
+
+- `/etc`, `/etc/init.d`, `/etc/modprobe.d`, `/etc/modules-load.d` and the WiFi/BT module
+  folder stay root-owned in the image. Before, they got the build user's uid (= `unitree` on
+  the board) and mode 775, which broke `hostnamectl` and let `unitree` change module config
+  ([#3](https://github.com/legion1581/unitree-jetpack/pull/3), thanks @corot).
+  Boards flashed with 2.1.0 or earlier can be fixed in place without reflashing:
+
+  ```bash
+  sudo chown root:root /etc && sudo chmod 755 /etc
+  sudo find /etc/init.d /etc/modprobe.d /etc/modules-load.d /lib/modules/$(uname -r)/updates \
+       ! -user root -exec chown root:root {} + -exec chmod go-w {} + 2>/dev/null
+  ```
 
 ## What's new in 2.1.0
 
