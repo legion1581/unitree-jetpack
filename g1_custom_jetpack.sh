@@ -174,8 +174,12 @@ host_prereqs() {
     [ "$pre_run" = "$pre" ] || rm -f "$pre_run"
     [ "$rc" -eq 0 ] || \
         die "host prerequisites install failed — run it manually: cd $LFT && sudo ./tools/l4t_flash_prerequisites.sh"
-    # NVIDIA's R36+ list doesn't include abootimg, but this script checks for it.
-    command -v abootimg >/dev/null 2>&1 || $SUDO apt-get install -y abootimg || die "abootimg install failed"
+    # NVIDIA's lists lack some of the tools checked above: abootimg on R36+, and xmlstarlet on R35
+    # (R39's tools/l4t_flash_prerequisites.sh lists it, R35.6's doesn't)
+    local pkgs=""
+    command -v abootimg >/dev/null 2>&1 || pkgs="$pkgs abootimg"
+    command -v xmlstarlet >/dev/null 2>&1 || pkgs="$pkgs xmlstarlet"
+    [ -z "$pkgs" ] || $SUDO apt-get install -y $pkgs || die "installing$pkgs failed"
     qemu_static_alias
     for t in $missing; do
         command -v "$t" >/dev/null 2>&1 || [ -x "/usr/sbin/$t" ] || die "still missing after prerequisites install: $t"
@@ -190,7 +194,7 @@ qemu_static_alias() {
     [ -e /usr/bin/qemu-aarch64-static ] && return 0
     local q=/usr/bin/qemu-aarch64 linkage
     [ -x "$q" ] || return 0
-    linkage="$(ldd "$q" 2>&1 || true)"   # ldd exits 1 for non-PIE static binaries
+    linkage="$(LC_ALL=C ldd "$q" 2>&1 || true)"   # ldd exits 1 for non-PIE static binaries
     grep -qE 'statically linked|not a dynamic executable' <<<"$linkage" || return 0
     log "linking /usr/bin/qemu-aarch64-static -> $q (static qemu-user, new package layout)"
     $SUDO ln -sf "$q" /usr/bin/qemu-aarch64-static
