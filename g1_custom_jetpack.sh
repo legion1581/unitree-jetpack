@@ -80,12 +80,17 @@ SUDO=""; [ "$(id -u)" -eq 0 ] || SUDO="sudo"
 BACKUPS="$HERE/backups"               # all dumps live here (timestamped + version-tagged)
 INIT_MARKER=".g1-init-done"           # written at end of cmd_init; ensure_bsp checks it
 
-list_versions() { (cd "$VERSIONS" 2>/dev/null && ls -d */ 2>/dev/null | tr -d /) | sort -V | tr '\n' ' '; }
+list_versions() {
+    local d
+    for d in "$VERSIONS"/*/; do
+        if [ -f "$d/version.env" ]; then basename "$d"; fi
+    done | sort -V | tr '\n' ' '
+}
 
 # Load a version: validate, source its version.env, set per-version build paths.
 load_version() {
     JP="$1"; VDIR="$VERSIONS/$JP"
-    [ -f "$VDIR/version.env" ] || die "unknown JetPack '$JP' — available: $(list_versions). Use -j <ver>."
+    [[ "$JP" != */* ]] && [ -f "$VDIR/version.env" ] || die "unknown JetPack '$JP' — available: $(list_versions). Use -j <ver>."
     # shellcheck source=/dev/null
     source "$VDIR/version.env"
     DOWNLOADS="$HERE/downloads/$JP"
@@ -127,7 +132,7 @@ case "$CMD" in
         ;;
     clean)
         if [ -n "$JP" ]; then
-            [ -d "$VERSIONS/$JP" ] || die "unknown JetPack '$JP' — available: $(list_versions)"
+            [[ "$JP" != */* ]] && [ -f "$VERSIONS/$JP/version.env" ] || die "unknown JetPack '$JP' — available: $(list_versions)"
             BSP_PARENT="$HERE/bsp/$JP"; LFT="$BSP_PARENT/Linux_for_Tegra"
         else
             BSP_PARENT="$HERE/bsp"        # no -j -> all built BSPs
