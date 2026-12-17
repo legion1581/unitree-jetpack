@@ -16,12 +16,12 @@ After it boots: user **`unitree` / `123`**, hostname **`ubuntu`**, autologin, wi
 
 - ✅ **DTB** patched (USB3 carrier wiring + board-version) — recovery RNDIS + host ports.
 - ✅ **MB2 EEPROM fix**, default user, static IP.
-- ✅ **WiFi** — `8852bu.ko` rebuilt for kernel 6.8 (the 1.19.14 vendor source needed
-  three small 6.4–6.8 API fixes; see `misc/`). Scans 2.4 + 5 GHz, sees APs.
+- ✅ **WiFi** — `8852bu.ko` built at image build time for kernel 6.8 (the 1.19.14 vendor source
+  needed three small 6.4–6.8 API fixes; see `misc/`). Scans 2.4 + 5 GHz, sees APs.
 - ✅ **BT** — the 7.2.2 image already ships a current Realtek driver (`btrtlusb` v3.1 — NVIDIA's new
   name for `rtk_btusb` since R39.2.2) that knows the
-  `0bda:a85b` combo; it only lacked firmware. We ship the `rtl8852bu_fw` /
-  `rtl8852bu_config` blobs and the controller comes up (`hci0`, Powered: yes).
+  `0bda:a85b` combo; it only lacked firmware. The build installs `rtl8852bu_fw` /
+  `rtl8852bu_config` from the rootfs' linux-firmware and the controller comes up (`hci0`, Powered: yes).
 
 ## Patches
 
@@ -33,15 +33,13 @@ Named files in [`patches/`](patches/), applied in filename order by `apply_patch
 | `20-mb2-eeprom-fix.sh` | BSP — MB2 `cvb_eeprom_read_size -> 0x0` (carrier has no EEPROM; R39 ships 0x100, so it applies) |
 | `30-rootfs-user.sh` | rootfs — user `unitree` / hostname `ubuntu` / autologin, bypass oem-config |
 | `40-rootfs-static-ip.sh` | rootfs — NetworkManager keyfile: `192.168.123.164/24` on **`enP8p1s0`** |
-| `50-rootfs-wifi-bt.sh` | rootfs — install `8852bu.ko` (WiFi) + `rtl8852bu_*` firmware (BT) + overlay; depmod |
+| `50-rootfs-wifi-bt.sh` | rootfs — build `8852bu.ko` (WiFi), install the `rtl8852bu_*` firmware (BT) from linux-firmware + overlay; depmod |
 
 10–20 patch the BSP; 30+ run against the extracted rootfs.
 
 ## Payload
 
 - `version.env` — URLs, board conf, kernel version, user/IP for this version
-- `modules/dkms/8852bu.ko` — WiFi, rebuilt for **6.8.12-1029-tegra** → `/lib/modules/<KVER>/updates/`
-- `firmware/` — `rtl8852bu_fw`, `rtl8852bu_config` (BT) → `/lib/firmware/`
 - `overlay/` — modprobe.d (8852bu opts + in-box BT blacklist) / modules-load.d
 
 > Unlike 6.2.3, this version **does not** ship its own `rtk_btusb.ko` — the R39 image's
@@ -64,8 +62,6 @@ Named files in [`patches/`](patches/), applied in filename order by `apply_patch
   **Verified on the G1 carrier** (`nvpmodel -q` → MAXN_SUPER, 40 W). Caveats: Orin NX
   pulls far more power in Super — confirm the G1 carrier's VDD_IN rail and cooling first;
   and an early-FAB module (TS1/EB1) is rejected by NVIDIA's super overlay.
-- **Rebuilding WiFi for a newer kernel**: the patched source is in
-  `misc/7.2/rtl8852bu-1.19.14-k6.8-src.zip` (and the diff in
-  `misc/7.2/rtl8852bu-1.19.14-kernel-6.8.patch`). Build with
-  `make USER_EXTRA_CFLAGS="-Wno-error"` against the on-device headers, then drop the
-  stripped `8852bu.ko` into `modules/dkms/`.
+- **WiFi build**: `50-rootfs-wifi-bt.sh` cross-builds `8852bu.ko` from
+  `misc/5.1.6-6.2.2/rtl8852bu-1.19.14-src.zip` plus `misc/7.2/rtl8852bu-1.19.14-kernel-6.8.patch`
+  against the BSP's kernel headers, with `aarch64-linux-gnu-gcc` 13 (NVIDIA's kernel compiler).

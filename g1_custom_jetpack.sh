@@ -249,15 +249,15 @@ apply_patches() {
 }
 
 # Build the BSP for $JP if it isn't ready — lets flash/backup/restore self-init.
-# With "fresh" (flash only): if any versions/<ver> or versions/_lib file is newer than the build
+# With "fresh" (flash only): if any versions/<ver>, versions/_lib or misc file is newer than the build
 # marker, rebuild so an edited patch/asset can't be silently flashed from a stale BSP.
 ensure_bsp() {
     if [ ! -f "$LFT/$INIT_MARKER" ]; then
         log "no built BSP for JetPack $JP — running init first"
         cmd_init; return
     fi
-    if [ "${1:-}" = fresh ] && [ -n "$(find "$VDIR" "$VERSIONS/_lib" -newer "$LFT/$INIT_MARKER" -print -quit 2>/dev/null)" ]; then
-        warn "versions/$JP or versions/_lib changed since this BSP was built — rebuilding to pick up the changes"
+    if [ "${1:-}" = fresh ] && [ -n "$(find "$VDIR" "$VERSIONS/_lib" "$HERE/misc" -newer "$LFT/$INIT_MARKER" -print -quit 2>/dev/null)" ]; then
+        warn "versions/$JP, versions/_lib or misc changed since this BSP was built — rebuilding to pick up the changes"
         rootfs_unmount
         $SUDO rm -rf "$BSP_PARENT"
         cmd_init; return
