@@ -29,7 +29,7 @@ and you see the whole patch set. They're sourced with `version.env`, `$LFT` (the
 | `60-fix-nvrestore-bugs.sh` | BSP — fixes two R35 `nvrestore_partitions.sh` bugs (secondary GPT written to a nonexistent `/dev/gpt_2`; `conv=sparse` without pre-erase leaves the previous flash's bytes in zero regions) so a `restore` boots **regardless of what was flashed before** |
 | `70-rootfs-unitree-base.sh` | rootfs — fetch Unitree PC4 bootstrap from CDN; bake master_service + ota_pipe + unitree_patch 1.0.0.2 (SysV enabled) so the stack runs out-of-the-box |
 | `73-rootfs-ota-uploader.sh` | rootfs — the stdlib web uploader (`:8888`) + mscli service panel for pushing module `.upk` |
-| `74-rootfs-cyclonedds.sh` | rootfs — `libddsc.so.0` (CycloneDDS) that video_hub links against |
+| `74-rootfs-cyclonedds.sh` | rootfs — `libddsc.so.0` (CycloneDDS 0.10.2, built from source) that video_hub links against |
 
 10–20 and 60 patch the BSP; 30–50 + 70–74 run against the extracted rootfs. 70/73/74 add the
 Unitree PC4 stack (base fetched from Unitree's CDN, not vendored). **No 71/72/80 on 5.1.8:** focal

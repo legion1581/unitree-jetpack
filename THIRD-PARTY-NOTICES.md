@@ -21,12 +21,6 @@ in this repository relicenses them.
   vendor image / `linux-firmware`.
 - **License:** redistributable proprietary firmware under Realtek's terms.
 
-## Eclipse CycloneDDS
-
-- Path: `misc/cyclonedds/`
-- **License: Eclipse Public License 2.0** and the **Eclipse Distribution
-  License 1.0** (BSD-3-Clause), as dual-licensed by the upstream project.
-
 ---
 
 If you redistribute builds produced from this repository, keep these notices and

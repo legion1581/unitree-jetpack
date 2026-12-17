@@ -88,7 +88,8 @@ the **rootfs** (login user, static IP, WiFi/BT).
   for that L4T version). To install them up front instead:
   `sudo apt-get install -y abootimg xmlstarlet nfs-kernel-server qemu-user-static`.
 - Building the image also needs `device-tree-compiler` (carrier DTB patch), and for 7.2.2
-  `gcc-13-aarch64-linux-gnu` and `zstd` (WiFi driver).
+  `gcc-13-aarch64-linux-gnu` and `zstd` (WiFi driver); CycloneDDS needs
+  `gcc-aarch64-linux-gnu` and `cmake`.
 - The board's USB-C **flashing** port connected to the host. For `flash` / `backup` /
   `restore`, put the board in **recovery (RCM)** mode.
 
@@ -235,9 +236,9 @@ The project's own code (the scripts, the `ota-uploader/` tooling and the docs)
 is released under the [MIT License](LICENSE).
 
 Bundled third-party components keep their own licenses and are **not** MIT: the
-Realtek RTL8852BU driver/modules are GPL-2.0, and the Realtek firmware and CycloneDDS
-carry their upstream terms. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-No NVIDIA proprietary binaries are redistributed here.
+Realtek RTL8852BU driver/modules are GPL-2.0, and the Realtek firmware carries its
+upstream terms. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). No NVIDIA
+proprietary binaries are redistributed here.
 
 ## Acknowledgements
 
