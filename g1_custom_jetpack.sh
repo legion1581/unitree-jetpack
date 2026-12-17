@@ -240,8 +240,15 @@ apply_patches() {
     for p in "$pdir"/*.sh; do
         [ -f "$p" ] || continue                 # glob didn't match -> nothing to do
         log "patch: $(basename "$p")"
+        # set -e would end the script without a word when a patch command fails. Subshells
+        # don't report: command substitutions keep running as under set -e alone, and a
+        # failed ( ) subshell is reported once, by its caller.
+        trap '[ "$BASH_SUBSHELL" -gt 0 ] || die "patch $(basename "$p") failed at ${BASH_SOURCE[0]#"$HERE/"}:$LINENO: $BASH_COMMAND"' ERR
+        set -E  # the trap fires for failures inside the helpers the patch calls, too
         # shellcheck source=/dev/null
         source "$p"
+        set +E
+        trap - ERR
         applied=$((applied+1))
     done
     [ "$applied" -gt 0 ] || warn "versions/$JP/patches/ had no *.sh files"
