@@ -27,12 +27,6 @@ in this repository relicenses them.
 - **License: Eclipse Public License 2.0** and the **Eclipse Distribution
   License 1.0** (BSD-3-Clause), as dual-licensed by the upstream project.
 
-## OpenSSL 1.1
-
-- Path: `misc/openssl-1.1/`
-- **License:** the OpenSSL License and the original SSLeay License (the dual
-  license used by the OpenSSL 1.1.x series).
-
 ---
 
 If you redistribute builds produced from this repository, keep these notices and

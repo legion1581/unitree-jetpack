@@ -235,8 +235,8 @@ The project's own code (the scripts, the `ota-uploader/` tooling and the docs)
 is released under the [MIT License](LICENSE).
 
 Bundled third-party components keep their own licenses and are **not** MIT: the
-Realtek RTL8852BU driver/modules are GPL-2.0, and the Realtek firmware, CycloneDDS and
-OpenSSL carry their upstream terms. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Realtek RTL8852BU driver/modules are GPL-2.0, and the Realtek firmware and CycloneDDS
+carry their upstream terms. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 No NVIDIA proprietary binaries are redistributed here.
 
 ## Acknowledgements

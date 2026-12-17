@@ -27,7 +27,7 @@ and you see the whole patch set. They're sourced with `version.env`, `$LFT` (the
 | `40-rootfs-static-ip.sh` | rootfs — NetworkManager keyfile: `192.168.123.164/24` on **`eth0`** |
 | `50-rootfs-wifi-bt.sh` | rootfs — RTL8852BU WiFi+BT modules + firmware + overlay + `btusb_bak` |
 | `70-rootfs-unitree-base.sh` | rootfs — fetch Unitree PC4 bootstrap from CDN; bake master_service + ota_pipe + unitree_patch 1.0.0.2 (SysV enabled) so the stack runs out-of-the-box |
-| `71-rootfs-openssl-1.1.sh` | rootfs — OpenSSL 1.1 libs (Unitree binaries need libcrypto/libssl.so.1.1; 22.04 ships only OpenSSL 3.0) |
+| `71-rootfs-openssl-1.1.sh` | rootfs — OpenSSL 1.1 libs from Ubuntu focal's libssl1.1 package (Unitree binaries need libcrypto/libssl.so.1.1; 22.04 ships only OpenSSL 3.0) |
 | `72-rootfs-gstreamer.sh` | rootfs — `nvidia-l4t-gstreamer` (nvvidconv/nvv4l2h264enc/nvjpegenc) for video_hub's HW pipeline |
 | `73-rootfs-ota-uploader.sh` | rootfs — the stdlib web uploader (`:8888`) that pushes module `.upk` via ota_pipe_cli + mscli service panel |
 | `74-rootfs-cyclonedds.sh` | rootfs — `libddsc.so.0` (CycloneDDS) that video_hub links against |
