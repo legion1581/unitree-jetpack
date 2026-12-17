@@ -173,9 +173,10 @@ mode and a **40 W** mode, but draws much more power, so confirm the G1 carrier's
 and cooling can handle it before using it in the robot. Most operations need `sudo`;
 the script elevates the privileged steps itself.
 
-> **Editing a version?** `flash` auto-rebuilds the BSP when anything under
-> `versions/<ver>/` is newer than the last build, so a changed patch/asset is never
-> flashed from a stale BSP. (`backup`/`restore` reuse any built BSP as-is.)
+> **Editing a version?** `flash` auto-rebuilds the BSP from scratch when anything under
+> `versions/<ver>/`, `versions/_lib/`, `misc/` or `ota-uploader/` is newer than the last
+> build, so a changed patch/asset is never flashed from a stale BSP. (`backup`/`restore`
+> reuse any built BSP as-is.)
 
 ### Backups
 
