@@ -21,7 +21,7 @@ and you see the whole patch set. They're sourced with `version.env`, `$LFT` (the
 
 | step | what it changes |
 |--|--|
-| `10-install-carrier-dtb.sh` | BSP — drop the carrier-patched DTB `tegra234-p3767-0000-p3768-0000-a0.dtb` over the stock one (fixes USB3 wiring so recovery RNDIS + host ports work) |
+| `10-install-carrier-dtb.sh` | BSP — patch NVIDIA's kernel DTB(s) for the carrier's USB wiring (recovery RNDIS + host ports) and stamp a board-version |
 | `20-mb2-eeprom-fix.sh` | BSP — MB2 `cvb_eeprom_read_size -> 0x0` (carrier has no EEPROM); already 0x0 on R35, so a no-op here |
 | `30-rootfs-user.sh` | rootfs — user `unitree` / hostname `ubuntu` / autologin, bypass oem-config |
 | `40-rootfs-static-ip.sh` | rootfs — NetworkManager keyfile: `192.168.123.164/24` on **`eth0`** |
@@ -41,7 +41,6 @@ by editing/dropping a `NN-name.sh` in `patches/` — no edits to the main script
 ## Payload
 
 - `version.env` — URLs, board conf, kernel version, user/IP for this version
-- `dtb/` — carrier-patched kernel DTB: `tegra234-p3767-0000-p3768-0000-a0.dtb`
 - `modules/` — `8852bu.ko` (WiFi), `rtk_btusb.ko` (BT) → `/lib/modules/5.10.216-tegra/updates/`
 - `firmware/` — `rtl8852bu_fw{,.bin}`, `rtl8852bu_config{,.bin}` → `/lib/firmware/`
 - `overlay/` — rootfs overlay (modprobe.d: 8852bu options + `blacklist btusb`)

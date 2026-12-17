@@ -31,14 +31,14 @@
 #
 # EVERY change made to the image is a **named file** under versions/<ver>/patches/*.sh
 # (BSP and rootfs alike), sourced in sorted order by apply_patches — so opening that
-# folder shows the whole patch set at a glance. Patched DTBs are **distributed**
-# (versions/<ver>/dtb/), not generated.
+# folder shows the whole patch set at a glance. Shared helpers live in versions/_lib/.
 #
 # Layout:
 #   g1_custom_jetpack.sh                   this script (version-aware)
 #   versions/<ver>/version.env             URLs, board conf, kernel ver, user/IP
 #   versions/<ver>/patches/*.sh            every BSP + rootfs change (named, in order)
-#   versions/<ver>/{dtb,firmware,modules,overlay}   per-version payload
+#   versions/<ver>/{firmware,modules,overlay}   per-version payload
+#   versions/_lib/                         shared helpers (chroot, carrier USB DTB)
 #   misc/                                  WiFi/BT driver sources (shared)
 #   downloads/<ver>/                       cached NVIDIA .tbz2 tarballs  (git-ignored)
 #   bsp/<ver>/Linux_for_Tegra              extracted + patched BSP       (git-ignored)
@@ -197,6 +197,7 @@ dl_verify() {  # $1 url  $2 dest — resumable download + 'is it really a tbz2?'
 
 cmd_init() {
     need wget; need tar; need rsync
+    command -v fdtput >/dev/null || die "missing tool: fdtput (package device-tree-compiler, for the carrier DTB patch)"
     mkdir -p "$DOWNLOADS" "$BSP_PARENT"
     local bsp_tb="$DOWNLOADS/jetson_linux_r${L4T_VER}_aarch64.tbz2"
     local rfs_tb="$DOWNLOADS/sample_rootfs_r${L4T_VER}_aarch64.tbz2"
@@ -248,15 +249,15 @@ apply_patches() {
 }
 
 # Build the BSP for $JP if it isn't ready — lets flash/backup/restore self-init.
-# With "fresh" (flash only): if any versions/<ver> file is newer than the build
+# With "fresh" (flash only): if any versions/<ver> or versions/_lib file is newer than the build
 # marker, rebuild so an edited patch/asset can't be silently flashed from a stale BSP.
 ensure_bsp() {
     if [ ! -f "$LFT/$INIT_MARKER" ]; then
         log "no built BSP for JetPack $JP — running init first"
         cmd_init; return
     fi
-    if [ "${1:-}" = fresh ] && [ -n "$(find "$VDIR" -newer "$LFT/$INIT_MARKER" -print -quit 2>/dev/null)" ]; then
-        warn "versions/$JP changed since this BSP was built — rebuilding to pick up the changes"
+    if [ "${1:-}" = fresh ] && [ -n "$(find "$VDIR" "$VERSIONS/_lib" -newer "$LFT/$INIT_MARKER" -print -quit 2>/dev/null)" ]; then
+        warn "versions/$JP or versions/_lib changed since this BSP was built — rebuilding to pick up the changes"
         rootfs_unmount
         $SUDO rm -rf "$BSP_PARENT"
         cmd_init; return

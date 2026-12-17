@@ -29,7 +29,7 @@ Named files in [`patches/`](patches/), applied in filename order by `apply_patch
 
 | step | what it changes |
 |--|--|
-| `10-install-carrier-dtb.sh` | BSP — drop the carrier-patched DTB `tegra234-p3768-0000+p3767-0000-nv.dtb` over the stock one (USB3 wiring → recovery RNDIS + host ports) |
+| `10-install-carrier-dtb.sh` | BSP — patch NVIDIA's kernel DTB(s) for the carrier's USB wiring (recovery RNDIS + host ports) and stamp a board-version |
 | `20-mb2-eeprom-fix.sh` | BSP — MB2 `cvb_eeprom_read_size -> 0x0` (carrier has no EEPROM; R39 ships 0x100, so it applies) |
 | `30-rootfs-user.sh` | rootfs — user `unitree` / hostname `ubuntu` / autologin, bypass oem-config |
 | `40-rootfs-static-ip.sh` | rootfs — NetworkManager keyfile: `192.168.123.164/24` on **`enP8p1s0`** |
@@ -40,9 +40,6 @@ Named files in [`patches/`](patches/), applied in filename order by `apply_patch
 ## Payload
 
 - `version.env` — URLs, board conf, kernel version, user/IP for this version
-- `dtb/` — carrier-patched kernel DTBs (USB3 wiring + board-version):
-  - `tegra234-p3768-0000+p3767-0000-nv.dtb` — standard
-  - `tegra234-p3768-0000+p3767-0000-nv-super.dtb` — Super (used by `--super`)
 - `modules/dkms/8852bu.ko` — WiFi, rebuilt for **6.8.12-1029-tegra** → `/lib/modules/<KVER>/updates/`
 - `firmware/` — `rtl8852bu_fw`, `rtl8852bu_config` (BT) → `/lib/firmware/`
 - `overlay/` — modprobe.d (8852bu opts + in-box BT blacklist) / modules-load.d
@@ -62,7 +59,8 @@ Named files in [`patches/`](patches/), applied in filename order by `apply_patch
   the `-nv-super` kernel DTB + super BPMP DTB; the DTB's `…-super` compatible makes
   `nvpower.sh` symlink the **MAXN_SUPER** nvpmodel conf (adds `MAXN_SUPER` + a **40 W**
   mode, GPU up to **1173 MHz**, default 40 W) instead of the standard `MAXN/10W/15W/25W`.
-  The carrier USB3 fix is applied to **both** DTBs, so recovery/USB still work either way.
+  The carrier USB3 fix is applied to the standard and Super DTBs of every module SKU, so
+  recovery/USB still work either way.
   **Verified on the G1 carrier** (`nvpmodel -q` → MAXN_SUPER, 40 W). Caveats: Orin NX
   pulls far more power in Super — confirm the G1 carrier's VDD_IN rail and cooling first;
   and an early-FAB module (TS1/EB1) is rejected by NVIDIA's super overlay.
