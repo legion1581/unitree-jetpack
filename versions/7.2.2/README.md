@@ -10,7 +10,7 @@ Select it with `-j 7.2.2`:
 ```
 
 After it boots: user **`unitree` / `123`**, hostname **`ubuntu`**, autologin, wired IP
-**`192.168.123.164`** on `enP8p1s0`, **WiFi + BT up**.
+**`192.168.123.164`** on `eth0`, **WiFi + BT up**.
 
 ## Status — verified on hardware
 
@@ -32,7 +32,7 @@ Named files in [`patches/`](patches/), applied in filename order by `apply_patch
 | `10-install-carrier-dtb.sh` | BSP — drop the carrier-patched DTB `tegra234-p3768-0000+p3767-0000-nv.dtb` over the stock one (USB3 wiring → recovery RNDIS + host ports) |
 | `20-mb2-eeprom-fix.sh` | BSP — MB2 `cvb_eeprom_read_size -> 0x0` (carrier has no EEPROM; R39 ships 0x100, so it applies) |
 | `30-rootfs-user.sh` | rootfs — user `unitree` / hostname `ubuntu` / autologin, bypass oem-config |
-| `40-rootfs-static-ip.sh` | rootfs — NetworkManager keyfile: `192.168.123.164/24` on **`enP8p1s0`** |
+| `40-rootfs-static-ip.sh` | rootfs — NetworkManager keyfile: `192.168.123.164/24` on **`eth0`** |
 | `50-rootfs-wifi-bt.sh` | rootfs — install `8852bu.ko` (WiFi) + `rtl8852bu_*` firmware (BT) + overlay; depmod |
 
 10–20 patch the BSP; 30+ run against the extracted rootfs.
@@ -54,8 +54,8 @@ Named files in [`patches/`](patches/), applied in filename order by `apply_patch
 
 - **L4T 39.2.2 = JetPack 7.2.2** (kernel 6.8, Ubuntu 24.04). USB3 `padctl` layout is the
   R36 `/bus@0/...` form, so the carrier DTB patch is the same fix as 6.2.2.
-- **NIC name is `enP8p1s0`** — the 7.2.2 image uses predictable names (not `net.ifnames=0`),
-  so the static IP binds to `enP8p1s0`, not `eth0`.
+- **NIC name is `eth0`** — the 7.2.2 image uses predictable names (`enP8p1s0`), so
+  `80-rootfs-ifnames.sh` renames the wired NIC to `eth0` and the static IP binds to that.
 - **Super mode (`--super`) — 100 → [157 TOPS](https://developer.nvidia.com/blog/nvidia-jetpack-6-2-brings-super-mode-to-nvidia-jetson-orin-nano-and-jetson-orin-nx-modules/)
   on the Orin NX 16 GB.** `./g1_custom_jetpack.sh -j 7.2.2 --super flash` flashes
   NVIDIA's `jetson-orin-nano-devkit-super` board config (`BOARD_CONF_SUPER`). That uses
