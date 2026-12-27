@@ -226,6 +226,17 @@ bsp/<ver>/Linux_for_Tegra   extracted + patched BSP           (git-ignored)
 backups/<ts>_jp<ver>_l4t<ver>/   partition dumps (timestamped + tagged)  (git-ignored)
 ```
 
+## License
+
+The project's own code (the scripts, the `ota-uploader/` tooling and the docs)
+is released under the [MIT License](LICENSE).
+
+Bundled third-party components keep their own licenses and are **not** MIT: the
+NVIDIA L4T kernel device-tree blobs and the Realtek RTL8852BU driver/modules are
+GPL-2.0, and the Realtek firmware, CycloneDDS and OpenSSL carry their upstream
+terms. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). No NVIDIA
+proprietary binaries are redistributed here.
+
 ## Acknowledgements
 
 A big thank you to RoboLegion community! Visit us at [RoboLegion](https://robolegion.com) for more information and support.
