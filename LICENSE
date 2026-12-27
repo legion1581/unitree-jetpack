@@ -2,16 +2,6 @@ MIT License
 
 Copyright (c) 2026 legion1581 (RoboLegion)
 
-Scope: This license covers only the original work in this repository authored by
-the project maintainers -- the shell scripts (g1_custom_jetpack.sh and the
-ota-uploader/ tooling), the install / patch / overlay scripts under versions/*/
-and versions/_lib/, and the documentation. It does NOT cover the third-party
-components that are bundled or rebuilt here for convenience (the NVIDIA L4T
-kernel device-tree blobs, the Realtek RTL8852BU driver sources and prebuilt
-modules, the redistributed Realtek firmware, CycloneDDS and OpenSSL). Those
-retain the licenses of their respective upstream projects; see
-THIRD-PARTY-NOTICES.md.
-
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
