@@ -203,6 +203,16 @@ bsp/<ver>/Linux_for_Tegra   extracted + patched BSP           (git-ignored)
 backups/<ts>_jp<ver>_l4t<ver>/   partition dumps (timestamped + tagged)  (git-ignored)
 ```
 
+## License
+
+The project's own code (the scripts, the `ota-uploader/` tooling and the docs)
+is released under the [MIT License](LICENSE).
+
+The bundled NVIDIA L4T kernel device-tree blobs (`versions/*/dtb/`) are
+**GPL-2.0** (kernel-derived) and are **not** MIT; see
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). No NVIDIA proprietary binaries
+are redistributed here.
+
 ## Acknowledgements
 
 A big thank you to RoboLegion community! Visit us at [RoboLegion](https://robolegion.com) for more information and support.
