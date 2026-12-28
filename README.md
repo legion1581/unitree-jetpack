@@ -87,6 +87,9 @@ the **rootfs** (login user, static IP, WiFi/BT).
   are missing, runs the BSP's own `tools/l4t_flash_prerequisites.sh` (NVIDIA's full list
   for that L4T version). To install them up front instead:
   `sudo apt-get install -y abootimg xmlstarlet nfs-kernel-server qemu-user-static`.
+- Optional, e.g. on non-Ubuntu hosts: `./container.sh -j <ver> init|clean` runs the build as root
+  in a Docker container of the Ubuntu release NVIDIA supports for that BSP, instead of with sudo
+  on the host; `flash`, `backup`, `restore` and `status` still run on the host. See the header of [`container.sh`](container.sh).
 - The board's USB-C **flashing** port connected to the host. For `flash` / `backup` /
   `restore`, put the board in **recovery (RCM)** mode.
 
@@ -209,7 +212,8 @@ flash was a different L4T generation).
 ## Repo layout
 
 ```
-g1_custom_jetpack.sh        the one script (version-aware; -j selects the JetPack)
+g1_custom_jetpack.sh        the main script (version-aware; -j selects the JetPack)
+container.sh                optional: runs init/clean in an Ubuntu container
 versions/<ver>/
   version.env               version knobs — URLs, board conf, kernel version, user/IP
   patches/*.sh              every BSP + rootfs change, named, sourced in order
