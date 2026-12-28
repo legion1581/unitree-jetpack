@@ -513,7 +513,9 @@ cmd_clean() {
     fi
     local scope; [ -n "$JP" ] && scope="JetPack $JP" || scope="all versions"
     ok "clean ($what) done for $scope"
-    [ "$what" = all ] && echo "    (downloads/${JP:-*} cache kept — remove it by hand to force a re-download)"
+    if [ "$what" = all ]; then
+        echo "    (downloads/${JP:-*} cache kept — remove it by hand to force a re-download)"
+    fi
 }
 
 # --- dispatch --------------------------------------------------------------------
