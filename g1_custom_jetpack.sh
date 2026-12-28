@@ -80,12 +80,17 @@ SUDO=""; [ "$(id -u)" -eq 0 ] || SUDO="sudo"
 BACKUPS="$HERE/backups"               # all dumps live here (timestamped + version-tagged)
 INIT_MARKER=".g1-init-done"           # written at end of cmd_init; ensure_bsp checks it
 
-list_versions() { (cd "$VERSIONS" 2>/dev/null && ls -d */ 2>/dev/null | tr -d /) | sort -V | tr '\n' ' '; }
+list_versions() {
+    local d
+    for d in "$VERSIONS"/*/; do
+        if [ -f "$d/version.env" ]; then basename "$d"; fi
+    done | sort -V | tr '\n' ' '
+}
 
 # Load a version: validate, source its version.env, set per-version build paths.
 load_version() {
     JP="$1"; VDIR="$VERSIONS/$JP"
-    [ -f "$VDIR/version.env" ] || die "unknown JetPack '$JP' — available: $(list_versions). Use -j <ver>."
+    [[ "$JP" != */* ]] && [ -f "$VDIR/version.env" ] || die "unknown JetPack '$JP' — available: $(list_versions). Use -j <ver>."
     # shellcheck source=/dev/null
     source "$VDIR/version.env"
     DOWNLOADS="$HERE/downloads/$JP"
@@ -127,7 +132,7 @@ case "$CMD" in
         ;;
     clean)
         if [ -n "$JP" ]; then
-            [ -d "$VERSIONS/$JP" ] || die "unknown JetPack '$JP' — available: $(list_versions)"
+            [[ "$JP" != */* ]] && [ -f "$VERSIONS/$JP/version.env" ] || die "unknown JetPack '$JP' — available: $(list_versions)"
             BSP_PARENT="$HERE/bsp/$JP"; LFT="$BSP_PARENT/Linux_for_Tegra"
         else
             BSP_PARENT="$HERE/bsp"        # no -j -> all built BSPs
@@ -170,21 +175,22 @@ confirm() {
     read -r -p "Type 'yes' to continue: " a; [ "$a" = yes ] || die "aborted"
 }
 
-# unmount any pseudo-fs a chroot left under rootfs/ (symlink-safe). Without this,
-# 'Making system.img' tars the live host /proc — incl. /proc/kcore — and overflows
-# the image. (Learned the hard way.)
+# unmount any pseudo-fs a chroot left under the BSP tree (symlink-safe): the selected
+# version's, or every version's without -j. Without this, 'Making system.img' tars the
+# live host /proc — incl. /proc/kcore — and overflows the image, and removing the tree
+# would descend into the host's /dev, /proc or /sys. (Learned the hard way.)
 rootfs_unmount() {
-    [ -n "${LFT:-}" ] || return 0
-    local rfs; rfs="$(readlink -f "$LFT/rootfs" 2>/dev/null || echo "$LFT/rootfs")"
-    [ -d "$rfs" ] || return 0
+    [ -n "${BSP_PARENT:-}" ] || return 0
+    local root; root="$(readlink -f "$BSP_PARENT" 2>/dev/null || echo "$BSP_PARENT")"
+    [ -d "$root" ] || return 0
     local m
     while read -r m; do
         [ -n "$m" ] || continue
-        warn "unmounting stale mount under rootfs: $m"
+        warn "unmounting stale mount under $root: $m"
         $SUDO umount -lf "$m" 2>/dev/null || true
-    done < <(awk -v r="$rfs/" 'index($2, r)==1 {print $2}' /proc/mounts | sort -r)
-    local still; still="$(awk -v r="$rfs/" 'index($2, r)==1 {print $2}' /proc/mounts)"
-    [ -z "$still" ] || die "still mounted under rootfs: $still — unmount before continuing"
+    done < <(awk -v r="$root/" 'index($2, r)==1 {print $2}' /proc/mounts | sort -r)
+    local still; still="$(awk -v r="$root/" 'index($2, r)==1 {print $2}' /proc/mounts)"
+    [ -z "$still" ] || die "still mounted under $root: $still — unmount before continuing"
 }
 
 # ================================================================= init ==========
@@ -195,9 +201,13 @@ dl_verify() {  # $1 url  $2 dest — resumable download + 'is it really a tbz2?'
     [ "$(head -c3 "$dst")" = "BZh" ] || die "not a valid .tbz2 (error page?): $dst"
 }
 
+bsp_stale() {
+    [ -n "$(find "$VERSIONS/$1" "$VERSIONS/_lib" "$HERE/misc" "$HERE/ota-uploader" -newer "$HERE/bsp/$1/Linux_for_Tegra/$INIT_MARKER" -print -quit 2>/dev/null)" ]
+}
+
 cmd_init() {
     need wget; need tar; need rsync
-    mkdir -p "$DOWNLOADS" "$BSP_PARENT"
+    mkdir -p "$DOWNLOADS"
     local bsp_tb="$DOWNLOADS/jetson_linux_r${L4T_VER}_aarch64.tbz2"
     local rfs_tb="$DOWNLOADS/sample_rootfs_r${L4T_VER}_aarch64.tbz2"
 
@@ -205,13 +215,17 @@ cmd_init() {
     dl_verify "$BSP_URL" "$bsp_tb"
     dl_verify "$RFS_URL" "$rfs_tb"
 
-    # 2. extract BSP + sample rootfs + apply_binaries
-    if [ ! -d "$LFT" ]; then
-        log "extracting BSP -> $LFT"
-        tar xf "$bsp_tb" -C "$BSP_PARENT"
-    else
-        warn "BSP already extracted at $LFT (reusing; 'clean bsp' to start fresh)"
+    # Always from scratch: init overlays the rootfs, so files of an older build would stay behind
+    if [ -e "$BSP_PARENT" ]; then
+        log "removing the previous BSP tree: $BSP_PARENT"
+        rootfs_unmount
+        $SUDO rm -rf "$BSP_PARENT"
     fi
+    mkdir -p "$BSP_PARENT"
+
+    # 2. extract BSP + sample rootfs + apply_binaries
+    log "extracting BSP -> $LFT"
+    tar xf "$bsp_tb" -C "$BSP_PARENT"
     host_prereqs                    # NVIDIA's host packages (incl. qemu for apply_binaries)
     log "extracting sample rootfs"
     $SUDO tar xpf "$rfs_tb" -C "$LFT/rootfs/"
@@ -240,25 +254,30 @@ apply_patches() {
     for p in "$pdir"/*.sh; do
         [ -f "$p" ] || continue                 # glob didn't match -> nothing to do
         log "patch: $(basename "$p")"
+        # set -e would end the script without a word when a patch command fails. Subshells
+        # don't report: command substitutions keep running as under set -e alone, and a
+        # failed ( ) subshell is reported once, by its caller.
+        trap '[ "$BASH_SUBSHELL" -gt 0 ] || die "patch $(basename "$p") failed at ${BASH_SOURCE[0]#"$HERE/"}:$LINENO: $BASH_COMMAND"' ERR
+        set -E  # the trap fires for failures inside the helpers the patch calls, too
         # shellcheck source=/dev/null
         source "$p"
+        set +E
+        trap - ERR
         applied=$((applied+1))
     done
     [ "$applied" -gt 0 ] || warn "versions/$JP/patches/ had no *.sh files"
 }
 
 # Build the BSP for $JP if it isn't ready — lets flash/backup/restore self-init.
-# With "fresh" (flash only): if any versions/<ver> file is newer than the build
+# With "fresh" (flash only): if any build input is newer than the build
 # marker, rebuild so an edited patch/asset can't be silently flashed from a stale BSP.
 ensure_bsp() {
     if [ ! -f "$LFT/$INIT_MARKER" ]; then
         log "no built BSP for JetPack $JP — running init first"
         cmd_init; return
     fi
-    if [ "${1:-}" = fresh ] && [ -n "$(find "$VDIR" -newer "$LFT/$INIT_MARKER" -print -quit 2>/dev/null)" ]; then
-        warn "versions/$JP changed since this BSP was built — rebuilding to pick up the changes"
-        rootfs_unmount
-        $SUDO rm -rf "$BSP_PARENT"
+    if [ "${1:-}" = fresh ] && bsp_stale "$JP"; then
+        warn "versions/$JP, versions/_lib, misc or ota-uploader changed since this BSP was built — rebuilding"
         cmd_init; return
     fi
     log "using existing BSP: $LFT"
