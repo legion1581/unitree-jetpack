@@ -1,16 +1,19 @@
-# 10-install-carrier-dtb.sh — install the carrier-patched kernel DTB(s).
+# 10-install-carrier-dtb.sh — apply the G1 carrier's USB wiring to NVIDIA's stock kernel DTB(s).
 #
-# WHAT:  copies versions/<ver>/dtb/<dtb> over the stock kernel/dtb/<dtb> (and the
-#        bootloader/ copy that flash.sh signs from). DTB names come from $DTBS
-#        (version.env).
-# WHY:   the patched DTB corrects the G1 carrier's USB3 lane wiring (so recovery
-#        RNDIS + the USB host ports work) and stamps a board-version string.
+# WHAT:  runs versions/_lib/g1-usb-dtb.sh on kernel/dtb/<dtb> for every DTB in $DTBS
+#        (version.env), stamping a board-version string; flash.sh and the OTA generator sign
+#        from there.
+# WHY:   the G1 carrier pairs every SuperSpeed port with the USB2 port of the same number,
+#        uses lane usb3-0 for the flashing USB-C and has a third SuperSpeed port (usb3-2).
+#        See docs/usb-mapping.md.
 #
-# Sourced by patch_bsp() with: $VDIR $JP $LFT $DTBS $SUDO and log()/die() in scope.
+# Sourced by apply_patches() with: $HERE $VERSIONS $LFT $DTBS $JP_VER $L4T_VER $SUDO and
+# log()/die() in scope.
 
 for _d in $DTBS; do
-    [ -f "$VDIR/dtb/$_d" ] || die "missing DTB: versions/$JP/dtb/$_d"
-    $SUDO cp -f "$VDIR/dtb/$_d" "$LFT/kernel/dtb/$_d"
-    [ -f "$LFT/bootloader/$_d" ] && $SUDO cp -f "$VDIR/dtb/$_d" "$LFT/bootloader/$_d"
-    log "  DTB <- $_d"
+    [ -f "$LFT/kernel/dtb/$_d" ] || die "missing stock DTB: kernel/dtb/$_d"
+    _variant=""; case "$_d" in *-super.dtb) _variant="-super" ;; esac
+    _stamp="g1nx-jetpack$JP_VER$_variant-robolegion-r$L4T_VER-$(date +%Y%m%d)-v$(cut -d. -f1-2 "$HERE/VERSION")"
+    $SUDO "$VERSIONS/_lib/g1-usb-dtb.sh" "$LFT/kernel/dtb/$_d" "$_stamp" || die "USB DTB patch failed: $_d"
+    log "  DTB USB wiring -> $_d ($_stamp)"
 done

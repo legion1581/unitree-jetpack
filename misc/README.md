@@ -1,7 +1,8 @@
 # misc — RTL8852BU WiFi/BT driver sources
 
-Build inputs for the prebuilt modules shipped in each `versions/<ver>/modules/`.
-Organised by what they're for:
+Build inputs for the prebuilt modules shipped in each `versions/<ver>/modules/`; JetPack 7.2.2
+builds `8852bu.ko` from `5.1.6-6.2.2/`'s source and `7.2/`'s patch at image build time
+(`versions/7.2.2/patches/50-rootfs-wifi-bt.sh`). Organised by what they're for:
 
 ```
 misc/
@@ -46,7 +47,8 @@ make -j"$(nproc)" USER_EXTRA_CFLAGS="-Wno-error"   # -> 8852bu.ko
 
 Then `strip --strip-debug` the `.ko`, drop it into the version's `modules/`, and
 re-run `init`. The BT firmware (`rtl8852bu_fw`, `rtl8852bu_config`, …) lives in each
-version's `firmware/`.
+version's `firmware/`. 7.2.2's `init` builds its `8852bu.ko` itself and takes the BT firmware
+from linux-firmware.
 
 ### The 6.8 WiFi fixes (`7.2/rtl8852bu-1.19.14-kernel-6.8.patch`)
 

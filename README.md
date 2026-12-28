@@ -87,6 +87,9 @@ the **rootfs** (login user, static IP, WiFi/BT).
   are missing, runs the BSP's own `tools/l4t_flash_prerequisites.sh` (NVIDIA's full list
   for that L4T version). To install them up front instead:
   `sudo apt-get install -y abootimg xmlstarlet nfs-kernel-server qemu-user-static`.
+- Building the image also needs `device-tree-compiler` (carrier DTB patch), and for 7.2.2
+  `gcc-13-aarch64-linux-gnu` and `zstd` (WiFi driver); CycloneDDS needs
+  `gcc-aarch64-linux-gnu` and `cmake`.
 - The board's USB-C **flashing** port connected to the host. For `flash` / `backup` /
   `restore`, put the board in **recovery (RCM)** mode.
 
@@ -213,10 +216,11 @@ g1_custom_jetpack.sh        the one script (version-aware; -j selects the JetPac
 versions/<ver>/
   version.env               version knobs — URLs, board conf, kernel version, user/IP
   patches/*.sh              every BSP + rootfs change, named, sourced in order
-  dtb/                      carrier-patched kernel DTB        -> kernel/dtb + bootloader
-  firmware/                 rtl8852bu_fw{,.bin}, _config{,.bin} -> /lib/firmware/
+  firmware/                 rtl8852bu_fw{,.bin}, _config{,.bin} -> /lib/firmware/   (not 7.2.2)
   modules/                  8852bu.ko (WiFi), rtk_btusb.ko (BT) -> /lib/modules/<KVER>/updates/
+                            (not 7.2.2, which builds 8852bu.ko from misc/)
   overlay/                  rootfs overlay copied onto /  (modprobe.d: 8852bu opts + blacklist)
+versions/_lib/              shared helpers (chroot, carrier DTB patches)
 misc/                       RTL8852BU WiFi/BT driver sources (shared)
   deb/                      DKMS source packages (8852bu, rtk_btusb)
   5.1.6-6.2.2/              plain sources that build as-is on kernels <= ~6.3
@@ -232,9 +236,8 @@ The project's own code (the scripts, the `ota-uploader/` tooling and the docs)
 is released under the [MIT License](LICENSE).
 
 Bundled third-party components keep their own licenses and are **not** MIT: the
-NVIDIA L4T kernel device-tree blobs and the Realtek RTL8852BU driver/modules are
-GPL-2.0, and the Realtek firmware, CycloneDDS and OpenSSL carry their upstream
-terms. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). No NVIDIA
+Realtek RTL8852BU driver/modules are GPL-2.0, and the Realtek firmware carries its
+upstream terms. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). No NVIDIA
 proprietary binaries are redistributed here.
 
 ## Acknowledgements

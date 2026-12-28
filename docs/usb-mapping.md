@@ -34,8 +34,8 @@ the **G1 carrier** that's wrong:
 
 ## What the patched DTB does
 
-The carrier patch ([`misc/`'s `20-usb3-dtb.py`](../misc/), applied at build time by
-`10-install-carrier-dtb.sh`) rewires three things:
+The carrier patch ([`versions/_lib/g1-usb-dtb.sh`](../versions/_lib/g1-usb-dtb.sh), run on
+NVIDIA's stock DTB by `10-install-carrier-dtb.sh`) rewires three things:
 
 1. **XUDC → `usb3-0`** (move it off the stock `usb3-1`) — so the G1's flashing USB-C is the
    device-mode/recovery port.
@@ -48,10 +48,10 @@ Result, by `phy-names` (controller → lanes it owns):
 | controller | stock | **G1 patched** |
 |--|--|--|
 | **XUDC** (device / recovery) | `usb2-0, usb3-1` | **`usb2-0, usb3-0`** |
-| **xHCI** (host) | 4 phys (`usb3-2` off) | **6 phys** — `usb2-0/1/2 + usb3-0/1/2` |
+| **xHCI** (host) | 5 phys (`usb3-2` off) | **6 phys** — `usb2-0/1/2 + usb3-0/1/2` |
 
 A `board-version` string is also stamped into the root node so a flashed board is
-identifiable (`g1nx-jetpack<ver>-robolegion-r<l4t>-<date>-vN`).
+identifiable (`g1nx-jetpack<ver>[-super]-robolegion-r<l4t>-<date>-v<major.minor of VERSION>`).
 
 ## Full lane map (G1 patched)
 
@@ -77,18 +77,14 @@ move:
 
 | | XUDC | xHCI | padctl |
 |--|--|--|--|
-| **R35** (5.1.8) | `/xudc@3550000` | `/xhci@3610000` | `/xusb_padctl@3520000` |
-| **R36 / R39** (6.2.3 / 7.2.2) | `/bus@0/usb@3550000` | `/bus@0/usb@3610000` | `/bus@0/padctl@3520000` |
+| **R35** | `/xudc@3550000` | `/xhci@3610000` | `/xusb_padctl@3520000` |
+| **R36 / R39** | `/bus@0/usb@3550000` | `/bus@0/usb@3610000` | `/bus@0/padctl@3520000` |
 
-The patch tool auto-detects the layout, so the same fix applies to all three versions.
+The script detects the layout, so the same fix applies to every version.
 
 ## Inspect a DTB
 
-```bash
-python3 misc/.../20-usb3-dtb.py <kernel.dtb> --check   # report current USB3 state
-python3 misc/.../20-usb3-dtb.py <kernel.dtb> --dump    # print patched DTS, don't write
-```
-or decompile and read it directly:
+Decompile it:
 ```bash
 dtc -I dtb -O dts kernel.dtb | grep -A3 -iE 'xudc|xhci@|phy-names'
 ```
