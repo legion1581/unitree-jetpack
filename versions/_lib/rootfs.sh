@@ -10,7 +10,7 @@
 # that boilerplate. (Same mechanism NVIDIA's l4t_create_default_user.sh already uses.)
 
 # in_image <cmd...> — run <cmd> inside the target rootfs (aarch64 under qemu). Kernel pseudo-fs
-# are bind-mounted for the duration and unmounted after (rootfs_unmount), so 'Making system.img'
+# are bind-mounted for the duration and unmounted after, so 'Making system.img'
 # never tars a live /proc. Returns the command's exit code.
 in_image() {
     local rfs; rfs="$(readlink -f "$LFT/rootfs")"
@@ -25,10 +25,13 @@ in_image() {
     $SUDO cp -L /etc/resolv.conf "$rfs/etc/resolv.conf" 2>/dev/null || \
         printf 'nameserver 8.8.8.8\n' | $SUDO tee "$rfs/etc/resolv.conf" >/dev/null
 
+    # Recursive binds, so read-only and masked submounts (a container's /proc/sys,
+    # /proc/sysrq-trigger) stay in place; slaves, so nothing propagates back.
     local m
-    for m in proc sys dev dev/pts; do
+    for m in proc sys dev; do
         $SUDO mkdir -p "$rfs/$m"
-        mountpoint -q "$rfs/$m" || $SUDO mount --bind "/$m" "$rfs/$m"
+        mountpoint -q "$rfs/$m" || $SUDO mount --rbind "/$m" "$rfs/$m" || die "in_image: binding /$m failed"
+        $SUDO mount --make-rslave "$rfs/$m" || die "in_image: making $rfs/$m a slave mount failed"
     done
 
     local rc=0
@@ -37,7 +40,10 @@ in_image() {
         PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
         "$@" || rc=$?
 
-    rootfs_unmount            # drop the binds before anything tars the rootfs
+    for m in dev sys proc; do  # drop the binds before anything tars the rootfs
+        ! mountpoint -q "$rfs/$m" || $SUDO umount -R "$rfs/$m" || true
+    done
+    rootfs_unmount            # anything else left behind
     $SUDO rm -f "$rfs/usr/bin/qemu-aarch64-static"
     return $rc
 }

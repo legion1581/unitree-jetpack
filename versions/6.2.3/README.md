@@ -23,6 +23,7 @@ and you see the whole patch set. They're sourced with `version.env`, `$LFT` (the
 |--|--|
 | `10-install-carrier-dtb.sh` | BSP — drop the carrier-patched DTB `tegra234-p3768-0000+p3767-0000-nv.dtb` over the stock one (fixes USB3 wiring so recovery RNDIS + host ports work) |
 | `20-mb2-eeprom-fix.sh` | BSP — MB2 `cvb_eeprom_read_size -> 0x0` (carrier has no EEPROM); R36 ships 0x100, so this one applies |
+| `25-recovery-no-dsa-hostkey.sh` | BSP — skip the DSA host key in the OTA recovery image (OpenSSH ≥ 10 hosts can't generate it) |
 | `30-rootfs-user.sh` | rootfs — user `unitree` / hostname `ubuntu` / autologin, bypass oem-config |
 | `40-rootfs-static-ip.sh` | rootfs — NetworkManager keyfile: `192.168.123.164/24` on **`eth0`** |
 | `50-rootfs-wifi-bt.sh` | rootfs — RTL8852BU WiFi+BT modules + firmware + overlay + `btusb_bak` |

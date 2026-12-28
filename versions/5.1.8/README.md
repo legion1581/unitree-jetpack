@@ -22,7 +22,9 @@ and you see the whole patch set. They're sourced with `version.env`, `$LFT` (the
 | step | what it changes |
 |--|--|
 | `10-install-carrier-dtb.sh` | BSP — drop the carrier-patched DTB `tegra234-p3767-0000-p3768-0000-a0.dtb` over the stock one (fixes USB3 wiring so recovery RNDIS + host ports work) |
+| `14-nfs-server-name.sh` | BSP — network flash falls back to `service nfs-server restart` (Fedora's name), as R39 does |
 | `20-mb2-eeprom-fix.sh` | BSP — MB2 `cvb_eeprom_read_size -> 0x0` (carrier has no EEPROM); already 0x0 on R35, so a no-op here |
+| `25-recovery-no-dsa-hostkey.sh` | BSP — skip the DSA host key in the OTA recovery image (OpenSSH ≥ 10 hosts can't generate it) |
 | `30-rootfs-user.sh` | rootfs — user `unitree` / hostname `ubuntu` / autologin, bypass oem-config |
 | `40-rootfs-static-ip.sh` | rootfs — NetworkManager keyfile: `192.168.123.164/24` on **`eth0`** |
 | `50-rootfs-wifi-bt.sh` | rootfs — RTL8852BU WiFi+BT modules + firmware + overlay + `btusb_bak` |
