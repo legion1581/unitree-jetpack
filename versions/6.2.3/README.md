@@ -10,7 +10,7 @@ Select it with `-j 6.2.3`:
 ```
 
 After it boots: user **`unitree` / `123`**, hostname **`ubuntu`**, autologin, wired IP
-**`192.168.123.164`** on `enP8p1s0`, WiFi + BT up.
+**`192.168.123.164`** on `eth0`, WiFi + BT up.
 
 ## Patches — every change in one place
 
@@ -49,9 +49,8 @@ step by editing/dropping a `NN-name.sh` in `patches/` — no edits to the main s
 
 ## Version notes
 
-- **Wired NIC is set to `enP8p1s0`** in `version.env`. If a boot shows the static IP
-  unapplied, the image likely boots `net.ifnames=0` (NIC = `eth0`, as on 5.1.8) — set
-  `NET_IFACE="eth0"` and reflash. Unverified on a 6.2.3 boot.
+- **Wired NIC is `eth0`**: `80-rootfs-ifnames.sh` renames it from `enP8p1s0`, and
+  `NET_IFACE` in `version.env` matches. Unverified on a 6.2.3 boot.
 - **BT**: this version ships its own `rtk_btusb.ko` (built for 5.15.199-tegra from the
   `misc/` 1.19.14 source) that already knows the `0bda:a85b` combo — it does not rely on
   the stock BSP driver.
